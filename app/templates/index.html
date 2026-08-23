@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>dev-cli · 5 local-first dev tools, no API, no cloud, no lock-in</title>
   <meta name="description" content="Open source CLI tools for developers. Local-first, MIT licensed, no API costs.">
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="hero">
@@ -17,7 +17,7 @@
       <p class="tagline">Lightweight CLI tools for Python developers.<br>Each one does one thing well, with zero data leaving your machine.</p>
       <div class="cta">
         <a href="#products" class="btn btn-primary">See the tools</a>
-        <a href="/pricing" class="btn btn-ghost">Pricing</a>
+        <a href="#signup" class="btn btn-ghost">Get notified</a>
       </div>
     </div>
   </header>
@@ -27,22 +27,61 @@
     <p class="section-subtitle">5 tools, designed to work great together.</p>
 
     <div class="products-grid">
-      {% for product in products %}
       <article class="product-card">
-        <span class="product-category">{{ product.category }}</span>
-        <h3>{{ product.name }}</h3>
-        <p>{{ product.tagline }}</p>
-        <pre><code>{{ product.install }}</code></pre>
+        <span class="product-category">{{ category1 }}</span>
+        <h3>{{ name1 }}</h3>
+        <p>{{ tagline1 }}</p>
+        <pre><code>{{ install1 }}</code></pre>
         <div class="product-links">
-          <a href="/products/{{ product.id }}">Details →</a>
-          <a href="{{ product.pypi }}" target="_blank">PyPI</a>
-          <a href="{{ product.github }}" target="_blank">GitHub</a>
+          <a href="{{ pypi1 }}">PyPI →</a>
+          <a href="{{ github1 }}">GitHub →</a>
         </div>
-        {% if product.free %}
         <span class="product-free">Free forever</span>
-        {% endif %}
       </article>
-      {% endfor %}
+      <article class="product-card">
+        <span class="product-category">{{ category2 }}</span>
+        <h3>{{ name2 }}</h3>
+        <p>{{ tagline2 }}</p>
+        <pre><code>{{ install2 }}</code></pre>
+        <div class="product-links">
+          <a href="{{ pypi2 }}">PyPI →</a>
+          <a href="{{ github2 }}">GitHub →</a>
+        </div>
+        <span class="product-free">Free forever</span>
+      </article>
+      <article class="product-card">
+        <span class="product-category">{{ category3 }}</span>
+        <h3>{{ name3 }}</h3>
+        <p>{{ tagline3 }}</p>
+        <pre><code>{{ install3 }}</code></pre>
+        <div class="product-links">
+          <a href="{{ pypi3 }}">PyPI →</a>
+          <a href="{{ github3 }}">GitHub →</a>
+        </div>
+        <span class="product-free">Free forever</span>
+      </article>
+      <article class="product-card">
+        <span class="product-category">{{ category4 }}</span>
+        <h3>{{ name4 }}</h3>
+        <p>{{ tagline4 }}</p>
+        <pre><code>{{ install4 }}</code></pre>
+        <div class="product-links">
+          <a href="{{ pypi4 }}">PyPI →</a>
+          <a href="{{ github4 }}">GitHub →</a>
+        </div>
+        <span class="product-free">Free forever</span>
+      </article>
+      <article class="product-card">
+        <span class="product-category">{{ category5 }}</span>
+        <h3>{{ name5 }}</h3>
+        <p>{{ tagline5 }}</p>
+        <pre><code>{{ install5 }}</code></pre>
+        <div class="product-links">
+          <a href="{{ pypi5 }}">PyPI →</a>
+          <a href="{{ github5 }}">GitHub →</a>
+        </div>
+        <span class="product-free">Free forever</span>
+      </article>
     </div>
   </section>
 
@@ -72,7 +111,7 @@
     </div>
   </section>
 
-  <section class="container signup-section">
+  <section id="signup" class="container signup-section">
     <h2 class="section-title">Get notified at launch</h2>
     <p class="section-subtitle">Pro tier, v1.0 features, browser extension. We'll email you.</p>
     <form method="POST" action="/api/signup" class="signup-form">
