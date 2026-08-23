@@ -1,164 +1,68 @@
-"""FastAPI application for dev-cli-dashboard."""
+"""FastAPI app: serves static landing + future auth endpoints.
+
+v0.2.0: Now serves pre-built static landing page + email signup endpoint.
+"""
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
-from pathlib import Path
-
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
-
-from app.config import settings
-from app.db import init_db
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Initialize database on startup."""
-    await init_db()
-    yield
-
+from fastapi.responses import FileResponse
+from pathlib import Path
+import os
 
 app = FastAPI(
     title="dev-cli Dashboard",
     description="Unified dashboard for the dev-cli ecosystem",
-    version="0.1.0",
-    lifespan=lifespan,
+    version="0.2.0",
 )
 
-# Static files
-app.mount(
-    "/static",
-    StaticFiles(directory=str(Path(__file__).parent / "static")),
-    name="static",
-)
+# Serve static landing page (pre-built via build.py)
+STATIC_DIR = Path(__file__).parent / "static"
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-# Templates
-templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+# Serve dist/ as the main landing
+DIST_DIR = Path(__file__).parent.parent / "dist"
 
 
-# Product catalog
-PRODUCTS = [
-    {
-        "id": "codequality-rs",
-        "name": "codequality-rs",
-        "tagline": "Fast code quality analyzer for Python. Built in Rust, 133x faster than alternatives.",
-        "install": "pipx install codequality-rs",
-        "pypi": "https://pypi.org/project/codequality-rs/",
-        "github": "https://github.com/morata43-png/codequality-rs",
-        "category": "Linter",
-        "free": True,
-    },
-    {
-        "id": "codecrawler-rs",
-        "name": "codecrawler-rs",
-        "tagline": "Lightning-fast code search. BM25 relevance ranking, ripgrep-like speed.",
-        "install": "pipx install codecrawler-rs",
-        "pypi": "https://pypi.org/project/codecrawler-rs/",
-        "github": "https://github.com/morata43-png/codecrawler-rs",
-        "category": "Search",
-        "free": True,
-    },
-    {
-        "id": "pydox",
-        "name": "pydox",
-        "tagline": "Python documentation generator. Google/NumPy/Sphinx docstring support.",
-        "install": "pipx install pydox",
-        "pypi": "https://pypi.org/project/pydox/",
-        "github": "https://github.com/morata43-png/pydox",
-        "category": "Documentation",
-        "free": True,
-    },
-    {
-        "id": "transcribeai",
-        "name": "transcribeai",
-        "tagline": "Whisper-based audio transcription. 100% local, no API costs.",
-        "install": "pipx install transcribeai",
-        "pypi": "https://pypi.org/project/transcribeai/",
-        "github": "https://github.com/morata43-png/transcribeai",
-        "category": "Audio",
-        "free": True,
-    },
-    {
-        "id": "localink",
-        "name": "localink",
-        "tagline": "Local-first bookmark manager. SQLite-backed, CLI + browser extension.",
-        "install": "pipx install localink",
-        "pypi": "https://pypi.org/project/localink/",
-        "github": "https://github.com/morata43-png/localink",
-        "category": "Productivity",
-        "free": True,
-    },
-]
+@app.get("/")
+async def index():
+    """Serve the pre-built landing page."""
+    index_path = DIST_DIR / "index.html"
+    if index_path.exists():
+        return FileResponse(index_path)
+    # Fallback to templates if dist doesn't exist
+    template_path = Path(__file__).parent / "templates" / "index.html"
+    if template_path.exists():
+        return FileResponse(template_path)
+    return {"error": "Landing page not found. Run build.py to generate it."}
 
 
-@app.get("/", response_class=HTMLResponse)
-async def index(request: Request):
-    """Landing page with all 5 products."""
-    return templates.TemplateResponse(
-        "index.html",
-        {
-            "request": request,
-            "products": PRODUCTS,
-        },
-    )
+@app.get("/api/signup")
+async def signup(email: str):
+    """Email signup endpoint. TODO: store in DB."""
+    # TODO: validate email, store in DB, send confirmation
+    return {
+        "status": "ok",
+        "email": email,
+        "message": "Thanks! We'll email you when we launch the Pro tier.",
+    }
 
 
-@app.get("/products/{product_id}", response_class=HTMLResponse)
-async def product_detail(request: Request, product_id: str):
-    """Individual product detail page."""
-    product = next((p for p in PRODUCTS if p["id"] == product_id), None)
-    if not product:
-        return HTMLResponse("Product not found", status_code=404)
-
-    related = [p for p in PRODUCTS if p["id"] != product_id and p["category"] != product["category"]]
-    return templates.TemplateResponse(
-        "product.html",
-        {
-            "request": request,
-            "product": product,
-            "related": related[:2],
-        },
-    )
-
-
-@app.get("/pricing")
-async def pricing(request: Request):
-    """Pricing page."""
-    return templates.TemplateResponse(
-        "pricing.html",
-        {
-            "request": request,
-            "products": PRODUCTS,
-        },
-    )
-
-
-@app.get("/signup")
-async def signup(request: Request):
-    """Email signup form."""
-    return templates.TemplateResponse("signup.html", {"request": request})
-
-
-@app.post("/api/signup")
-async def api_signup(email: str):
-    """Store email signup."""
-    # TODO: store in database
-    return {"status": "ok", "email": email}
+@app.get("/api/health")
+async def health():
+    """Healthcheck endpoint."""
+    return {"status": "ok", "version": "0.2.0"}
 
 
 def run():
     """Run the dashboard server."""
     import uvicorn
 
-    uvicorn.run(
-        "app.main:app",
-        host=settings.host,
-        port=settings.port,
-        reload=settings.reload,
-    )
+    host = os.environ.get("DEVCLI_HOST", "0.0.0.0")
+    port = int(os.environ.get("DEVCLI_PORT", "8000"))
+    uvicorn.run(app, host=host, port=port)
 
 
 if __name__ == "__main__":
