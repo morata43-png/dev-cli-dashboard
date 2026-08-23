@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dev-cli · 5 local-first dev tools, no API, no cloud, no lock-in</title>
+  <meta name="description" content="Open source CLI tools for developers. Local-first, MIT licensed, no API costs.">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge">MIT licensed · open source</div>
+      <h1>5 local-first dev tools</h1>
+      <p class="subtitle">No API. No cloud. No lock-in.</p>
+      <p class="tagline">Lightweight CLI tools for Python developers.<br>Each one does one thing well, with zero data leaving your machine.</p>
+      <div class="cta">
+        <a href="#products" class="btn btn-primary">See the tools</a>
+        <a href="/pricing" class="btn btn-ghost">Pricing</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="products" class="container">
+    <h2 class="section-title">The ecosystem</h2>
+    <p class="section-subtitle">5 tools, designed to work great together.</p>
+
+    <div class="products-grid">
+      {% for product in products %}
+      <article class="product-card">
+        <span class="product-category">{{ product.category }}</span>
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.tagline }}</p>
+        <pre><code>{{ product.install }}</code></pre>
+        <div class="product-links">
+          <a href="/products/{{ product.id }}">Details →</a>
+          <a href="{{ product.pypi }}" target="_blank">PyPI</a>
+          <a href="{{ product.github }}" target="_blank">GitHub</a>
+        </div>
+        {% if product.free %}
+        <span class="product-free">Free forever</span>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="container why">
+    <h2 class="section-title">Why dev-cli?</h2>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon">⚡</div>
+        <h3>Fast</h3>
+        <p>Built in Rust where speed matters. Blazing fast for code search and analysis.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🔒</div>
+        <h3>Private</h3>
+        <p>No telemetry, no tracking, no cloud sync. Your code never leaves your laptop.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🆓</div>
+        <h3>Free core</h3>
+        <p>All CLI tools are MIT licensed with generous free tiers. Pro features for power users.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🛠️</div>
+        <h3>Open source</h3>
+        <p>Read the code. Modify it. Self-host. Built in the open on GitHub.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container signup-section">
+    <h2 class="section-title">Get notified at launch</h2>
+    <p class="section-subtitle">Pro tier, v1.0 features, browser extension. We'll email you.</p>
+    <form method="POST" action="/api/signup" class="signup-form">
+      <input type="email" name="email" placeholder="you@example.com" required>
+      <button type="submit" class="btn btn-primary">Notify me</button>
+    </form>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>Made with care by <a href="https://github.com/morata43-png">morata43-png</a></p>
+      <p>MIT licensed · No tracking · No analytics</p>
+    </div>
+  </footer>
+</body>
+</html>
